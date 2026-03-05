@@ -1,0 +1,90 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: tickets
+    // Fields:
+    //   - channelId: string (required)
+    //   - channelName: string
+    //   - openedBy: string
+    //   - openedById: string
+    //   - openedAt: timestamp (required)
+    //   - claimedBy: string
+    //   - claimedById: string
+    //   - claimedAt: timestamp
+    //   - closedBy: string
+    //   - closedAt: timestamp
+    //   - responseTime: number
+    //   - resolutionTime: number
+    //   - category: string
+    //   - status: string (open, claimed, closed)
+    //   - feedbackId: string
+    //
+    // Collection: feedbacks
+    // Fields:
+    //   - ticketId: string (required)
+    //   - rating: number (required, 1-5)
+    //   - comment: string
+    //   - staffName: string
+    //   - staffId: string
+    //   - userName: string
+    //   - userId: string
+    //   - createdAt: timestamp (required)
+    //
+    // Collection: transcripts
+    // Fields:
+    //   - channelName: string (required)
+    //   - openedBy: string (optional)
+    //   - closedBy: string (required)
+    //   - closedAt: timestamp (required)
+    //   - messageCount: number (optional)
+    //   - content: string (required, size < 1MB)
+    //   - resolutionTime: number
+    //
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        (request.auth.token.email == "brunodeabrel.df@gmail.com" && request.auth.token.email_verified == true);
+    }
+
+    function isValidTicket(data) {
+      return data.keys().hasAll(['channelId', 'openedAt', 'status']) &&
+             data.channelId is string &&
+             data.status in ['open', 'claimed', 'closed'];
+    }
+
+    function isValidFeedback(data) {
+      return data.keys().hasAll(['ticketId', 'rating', 'createdAt']) &&
+             data.ticketId is string &&
+             data.rating is int && data.rating >= 1 && data.rating <= 5;
+    }
+
+    match /tickets/{ticketId} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && isValidTicket(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /feedbacks/{feedbackId} {
+      allow read: if isAdmin();
+      allow create: if isAuthenticated() && isValidFeedback(request.resource.data);
+      allow update: if isAuthenticated() && isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /transcripts/{transcriptId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin();
+      allow update, delete: if isAdmin();
+    }
+  }
+}

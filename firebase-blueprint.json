@@ -1,0 +1,76 @@
+{
+  "entities": {
+    "Ticket": {
+      "title": "Ticket",
+      "description": "A record of a ticket lifecycle and metrics",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "channelId": { "type": "string" },
+        "channelName": { "type": "string" },
+        "openedBy": { "type": "string" },
+        "openedById": { "type": "string", "description": "Discord User ID of the opener" },
+        "openedAt": { "type": "string", "format": "date-time" },
+        "claimedBy": { "type": "string" },
+        "claimedById": { "type": "string", "description": "Discord User ID of the staff" },
+        "claimedAt": { "type": "string", "format": "date-time" },
+        "closedBy": { "type": "string" },
+        "closedAt": { "type": "string", "format": "date-time" },
+        "responseTime": { "type": "number", "description": "Response time in milliseconds" },
+        "resolutionTime": { "type": "number", "description": "Total resolution time in milliseconds" },
+        "category": { "type": "string" },
+        "status": { "type": "string", "enum": ["open", "claimed", "closed"] },
+        "feedbackId": { "type": "string", "description": "Reference to feedback document" }
+      },
+      "required": ["channelId", "openedAt", "status"]
+    },
+    "Feedback": {
+      "title": "Feedback",
+      "description": "User feedback for a ticket",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "ticketId": { "type": "string" },
+        "rating": { "type": "integer", "description": "Rating from 1 to 5" },
+        "comment": { "type": "string" },
+        "staffName": { "type": "string" },
+        "staffId": { "type": "string" },
+        "userName": { "type": "string" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ticketId", "rating", "staffId", "userId", "createdAt"]
+    },
+    "Transcript": {
+      "title": "Transcript",
+      "description": "A ticket transcript record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique ID of the transcript" },
+        "channelName": { "type": "string", "description": "Name of the ticket channel" },
+        "openedBy": { "type": "string", "description": "Username of the person who opened the ticket" },
+        "closedBy": { "type": "string", "description": "Username of the person who closed the ticket" },
+        "closedAt": { "type": "string", "format": "date-time", "description": "When the ticket was closed" },
+        "messageCount": { "type": "integer", "description": "Number of messages in the transcript" },
+        "resolutionTime": { "type": "number", "description": "Total resolution time in milliseconds" },
+        "htmlUrl": { "type": "string", "description": "URL to the hosted HTML transcript (if applicable)" },
+        "content": { "type": "string", "description": "The raw HTML content of the transcript" }
+      },
+      "required": ["channelName", "closedBy", "closedAt", "content"]
+    }
+  },
+  "firestore": {
+    "/tickets/{ticketId}": {
+      "schema": "Ticket",
+      "description": "Collection of ticket lifecycle records"
+    },
+    "/feedbacks/{feedbackId}": {
+      "schema": "Feedback",
+      "description": "Collection of user feedbacks"
+    },
+    "/transcripts/{transcriptId}": {
+      "schema": "Transcript",
+      "description": "Collection of ticket transcripts"
+    }
+  }
+}
